@@ -8,19 +8,15 @@ import { UpdaterModule } from './modules/updater/updater.module';
 import { WifiModule } from './modules/wifi/wifi.module';
 import { AuthenticationModule } from './modules/authentication/authentication.module';
 
-// In the packaged SEA binary, process.execPath is the executable itself, so this
-// resolves .env next to it regardless of the caller's cwd. In dev (`nest start`),
-// process.execPath is the node binary, so this is false and the default cwd-relative
-// .env lookup below still applies.
+// Binaire SEA : process.execPath = l'exécutable → .env à côté de lui (déposé manuellement,
+// il n'est pas inclus dans la release). Dev (`nest start`) : process.execPath = node → .env
+// relatif au cwd.
 const execDirEnvPath = join(dirname(process.execPath), '.env');
 
 @Module({
     imports: [
         ConfigModule.forRoot({
-            // .env.local (non versionné : secrets locaux) prioritaire sur .env
-            envFilePath: existsSync(execDirEnvPath)
-                ? [join(dirname(process.execPath), '.env.local'), execDirEnvPath]
-                : ['.env.local', '.env']
+            envFilePath: existsSync(execDirEnvPath) ? execDirEnvPath : '.env'
         }),
         LoggerModule.forRoot({
             pinoHttp: {

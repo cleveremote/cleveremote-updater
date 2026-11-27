@@ -38,7 +38,9 @@ Même mécanisme que pour `cleveremote-box` (`scripts/build-sea.js`).
    - `cleveremote-updater` (ou `.exe` sous Windows) — l'exécutable
    - `node_modules/` — dépendances de production (y compris les binaires
      natifs : bcrypt, epoll)
-   - `.env` — copié depuis la racine du projet
+   - **pas de `.env`** : il n'est pas inclus dans la release (ni dans l'archive S3).
+     Il est déposé manuellement à côté de l'exécutable sur chaque box
+     (`.env.example`, versionné, liste les clés : le copier en `.env` et le remplir).
 
 ## Déploiement
 
@@ -52,15 +54,15 @@ cd cleveremote-updater-linux-arm64   # ou le nom que vous avez donné au dossier
 
 Rien d'autre n'est nécessaire — pas de Node.js à installer sur la cible.
 
-Configuration : le binaire lit `.env` (et `.env.local`, prioritaire, s'il
-existe) **à côté de l'exécutable**, quel que soit le répertoire courant
-(`src/app.module.ts`). Les variables d'environnement déjà définies (systemd,
-shell…) restent prioritaires sur ces fichiers.
+Configuration : le binaire lit le `.env` **à côté de l'exécutable**, quel que
+soit le répertoire courant (`src/app.module.ts`). Les variables d'environnement
+déjà définies (systemd, shell…) restent prioritaires sur ce fichier.
 
-> Le `.env` est **versionné** : c'est celui du dépôt qui est copié dans la
-> release, y compris en CI (archive déposée sur S3 par `deploy-sea-s3.yml`).
-> Ne pas y mettre de secret propre à une machine : les surcharges locales vont
-> dans `.env.local` (non versionné), à déposer à côté de l'exécutable sur la cible.
+> Le `.env` n'est **pas** embarqué dans la release (ni en local, ni en CI :
+> l'archive déposée sur S3 par `deploy-sea-s3.yml` n'en contient pas). Seul
+> `.env.example` est versionné (liste des clés) ; le vrai `.env`, avec les
+> valeurs, est ignoré par git et déposé manuellement à côté de l'exécutable sur
+> chaque box.
 
 ## GPIO (LED de statut, bouton recovery)
 
@@ -100,7 +102,7 @@ précédent d'une autre plateforme.
 - **Le binaire démarre mais ne produit aucune sortie** : les logs sont
   bufferisés jusqu'à la fin de l'initialisation de Nest, qui attend la
   connexion MongoDB (`MONGO_URI`, 9 tentatives par défaut). Vérifier que le
-  `.env` est bien à côté de l'exécutable et que MongoDB est joignable.
+  `.env` a bien été déposé à côté de l'exécutable et que MongoDB est joignable.
 - **`NODE_ENV`** : le binaire force `NODE_ENV=production` par défaut (voir
   `scripts/sea-prelude.js`) pour éviter que `nestjs-pino` utilise le
   transport `pino-pretty`, qui passe par un worker thread — connu pour se

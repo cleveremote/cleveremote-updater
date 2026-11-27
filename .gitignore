@@ -45,5 +45,5 @@ junit.xml
 # private keys
 *.key
 
-# Secrets locaux (.env est versionné : il est embarqué dans la release SEA déposée sur S3)
-.env.local
+# Variables d'environnement réelles (secrets) — seul .env.example est versionné
+.env

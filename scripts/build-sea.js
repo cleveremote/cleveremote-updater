@@ -124,15 +124,12 @@ for (const srcDir of pkgDirs) {
   fs.cpSync(srcDir, destDir, { recursive: true });
 }
 
-// AppModule resolves .env next to process.execPath (the executable itself) when
-// present, so it must be copied alongside the built binary here.
-const envPath = path.join(root, ".env");
-if (fs.existsSync(envPath)) {
-  fs.cpSync(envPath, path.join(releaseDir, ".env"));
-}
+// Le .env n'est volontairement PAS copié dans la release : il est déposé manuellement
+// à côté de l'exécutable sur chaque box (AppModule le cherche à côté de process.execPath).
 
 fs.rmSync(seaConfigPath, { force: true });
 fs.rmSync(path.join(releaseDir, "bundle.js"), { force: true });
 
 console.log(`\nDone. Release folder: ${releaseDir}`);
 console.log(`Run with: cd release/${platformTag} && ./${exeName}`);
+console.log(`Reminder: no .env is bundled — place the .env next to ${exeName} on the box.`);
